@@ -5,8 +5,7 @@ public class IndividualCustomer extends Customer{
     private String lastName;
     private String tckn;
 
-    public IndividualCustomer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered,
-                              String firstName, String lastName, String tckn){
+    public IndividualCustomer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered, String firstName, String lastName, String tckn){
         super(customerType, fullAddress, email, isInvoiceRegistered);
         this.firstName = firstName;
         this.lastName = lastName;

@@ -53,7 +53,7 @@ public class ProductDAO {
 
             try(ResultSet rs = pstmt.executeQuery()){
                 if(rs.next()){
-                    ProductCategory taxCategory = new ProductCategory(
+                    ProductCategory productCategory = new ProductCategory(
                             rs.getInt("category_id"),
                             rs.getString("category_name"),
                             rs.getDouble("tax_rate"),
@@ -63,7 +63,7 @@ public class ProductDAO {
                 return product = new Product(
                         rs.getString("product_id"),
                         rs.getString("product_name"),
-                        taxCategory,
+                        productCategory,
                         rs.getBigDecimal("bundle_qty"),
                         rs.getBigDecimal("bundle_content"),
                         rs.getString("barcode_no"),

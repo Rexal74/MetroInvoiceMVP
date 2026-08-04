@@ -24,9 +24,9 @@ public class Main {
         Product product = productDao.getProductById("333adb89-241e-4210-99b5-0bdaa0a786e3");
         Store store = storeDao.getStoreById(1);
 
-        ProductStock productStock = new ProductStock(product, store, today, today.plusMonths(12),
-                BigDecimal.valueOf(100), BigDecimal.valueOf(100), now);
-
-        productStockDao.saveProductStock(productStock);
+        ProductStock productStock = productStockDao.getProductStockById(product.getProductId(), store.getStoreId());
+        if(productStock != null) {
+            System.out.println(productStock.getProduct().getProductName());
+        }
         }
     }
