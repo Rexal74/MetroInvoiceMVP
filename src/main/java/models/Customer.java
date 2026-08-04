@@ -8,6 +8,7 @@ public abstract class Customer {
     private String email;
     private String fullAddress;
     private boolean isInvoiceRegistered;
+    private boolean isActive = true;
 
     public Customer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered){
         this.customerId = UUID.randomUUID().toString();
@@ -15,6 +16,14 @@ public abstract class Customer {
         this.fullAddress = fullAddress;
         this.email = email;
         this.isInvoiceRegistered = isInvoiceRegistered;
+    }
+
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        isActive = active;
     }
 
     public String getCustomerId() {
