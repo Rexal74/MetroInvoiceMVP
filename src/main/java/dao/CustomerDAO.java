@@ -6,6 +6,7 @@ import models.Customer;
 import models.IndividualCustomer;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.PreparedStatement;
 
@@ -70,5 +71,58 @@ public class CustomerDAO {
     }catch(SQLException e) {
         e.printStackTrace();
     }
+    }
+
+    public Customer getCustomerById(String customerId){
+        String select = "SELECT c.*, corp.company_name, corp.vkn, corp.tax_office, " +
+                "ind.first_name, ind.last_name, ind.tckn " +
+                "FROM customers c " +
+                "LEFT JOIN corporate_tax_info corp ON c.customer_id = corp.customer_id " +
+                "LEFT JOIN individual_tax_info ind ON c.customer_id = ind.customer_id " +
+                "WHERE c.customer_id = ?";
+        Customer customer = null;
+
+        try(Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(select)){
+
+            pstmt.setString(1, customerId);
+
+            try(ResultSet rs = pstmt.executeQuery()){
+                if(rs.next()){
+
+                    String type = rs.getString("customer_type").toLowerCase();
+
+                    if(type.equals("corporate")){
+                       customer = new CorporateCustomer(
+                               rs.getString("customer_id"),
+                               rs.getString("customer_type"),
+                               rs.getString("full_address"),
+                               rs.getString("email"),
+                               rs.getBoolean("is_invoice_registered"),
+                               rs.getString("company_name"),
+                               rs.getString("tax_office"),
+                               rs.getString("vkn")
+                       );
+                    } else if(type.equals("individual")){
+                        customer = new IndividualCustomer(
+                                rs.getString("customer_id"),
+                                rs.getString("customer_type"),
+                                rs.getString("full_address"),
+                                rs.getString("email"),
+                                rs.getBoolean("is_invoice_registered"),
+                                rs.getString("first_name"),
+                                rs.getString("last_name"),
+                                rs.getString("tckn")
+                        );
+                    }
+
+                }
+            }
+
+        }catch(SQLException e){
+            System.out.println("Couldn't retrieve customer product price data: " + e.getMessage());
+        }
+
+        return customer;
     }
 }

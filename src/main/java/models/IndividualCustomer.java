@@ -5,7 +5,20 @@ public class IndividualCustomer extends Customer{
     private String lastName;
     private String tckn;
 
-    public IndividualCustomer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered, String firstName, String lastName, String tckn){
+    public IndividualCustomer(String customerId, String customerType, String fullAddress, String email,
+                              boolean isInvoiceRegistered, String firstName, String lastName, String tckn) {
+        super(customerId, customerType, fullAddress, email, isInvoiceRegistered);
+        this.firstName = firstName;
+        this.lastName = lastName;
+        if(tckn == null || tckn.trim().isEmpty()){
+            this.tckn = "11111111111";
+        }else{
+            this.tckn = tckn;
+        }
+    }
+
+    public IndividualCustomer(String customerType, String fullAddress, String email,
+                              boolean isInvoiceRegistered, String firstName, String lastName, String tckn) {
         super(customerType, fullAddress, email, isInvoiceRegistered);
         this.firstName = firstName;
         this.lastName = lastName;

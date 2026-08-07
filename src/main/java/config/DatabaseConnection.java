@@ -8,8 +8,8 @@ import java.sql.SQLOutput;
 
 public class DatabaseConnection {
 
-    //private static String URL = "jdbc:postgresql://localhost:5432/metro_invoice_db";
-    private static String URL = "jdbc:postgresql://192.168.1.8:5432/metro_invoice_db";
+    private static String URL = "jdbc:postgresql://localhost:5432/metro_invoice_db";
+    //private static String URL = "jdbc:postgresql://192.168.1.8:5432/metro_invoice_db";
     private static String USER = "postgres";
     private static String PASSWORD = "Fear4you";
 

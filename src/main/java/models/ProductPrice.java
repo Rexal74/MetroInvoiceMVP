@@ -15,7 +15,7 @@ public class ProductPrice {
     private Timestamp updatedDate;
 
     public ProductPrice(Product product, Store store, LocalDate validFrom, LocalDate validTo, BigDecimal unitSellingPrice,
-                        ProductCategory productCategory, BigDecimal totalSelllingPrice){
+                        ProductCategory productCategory, BigDecimal totalSelllingPrice, Timestamp updatedDate){
         this.product = product;
         this.store = store;
         this.validFrom = validFrom;
@@ -23,7 +23,13 @@ public class ProductPrice {
         this.unitSellingPrice = unitSellingPrice;
         this.productCategory = productCategory;
         this.totalSellingPrice = totalSelllingPrice;
-        this.updatedDate  = new Timestamp(System.currentTimeMillis());
+        this.updatedDate  = updatedDate;
+    }
+
+    public ProductPrice(Product product, Store store, LocalDate validFrom, LocalDate validTo, BigDecimal unitSellingPrice,
+                        ProductCategory productCategory, BigDecimal totalSellingPrice){
+        this(product, store, validFrom, validTo, unitSellingPrice, productCategory, totalSellingPrice
+                ,new Timestamp(System.currentTimeMillis()));
     }
 
     public Product getProduct() {

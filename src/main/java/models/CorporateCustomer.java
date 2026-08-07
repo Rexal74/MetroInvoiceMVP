@@ -6,8 +6,16 @@ public class CorporateCustomer extends Customer {
     private String taxOffice;
     private String taxId;
 
-    public CorporateCustomer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered, String companyName,
-                             String taxOffice, String taxId){
+    public CorporateCustomer(String customerId, String customerType, String fullAddress, String email,
+                             boolean isInvoiceRegistered, String companyName, String taxOffice, String taxId){
+        super(customerId, customerType, fullAddress, email, isInvoiceRegistered);
+        this.companyName = companyName;
+        this.taxOffice = taxOffice;
+        this.taxId = taxId;
+    }
+
+    public CorporateCustomer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered,
+                             String companyName, String taxOffice, String taxId){
         super(customerType, fullAddress, email, isInvoiceRegistered);
         this.companyName = companyName;
         this.taxOffice = taxOffice;

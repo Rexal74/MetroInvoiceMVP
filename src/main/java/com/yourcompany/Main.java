@@ -17,16 +17,29 @@ public class Main {
         ProductCategoryDAO productCategoryDao = new ProductCategoryDAO();
         ProductDAO productDao = new ProductDAO();
         ProductStockDAO productStockDao = new ProductStockDAO();
+        ProductPriceDAO productPriceDao = new ProductPriceDAO();
+        CustomerProductPriceDAO customerProductPriceDao = new CustomerProductPriceDAO();
 
         LocalDate today = LocalDate.now();
         java.sql.Timestamp now = java.sql.Timestamp.valueOf(LocalDateTime.now());
 
         Product product = productDao.getProductById("333adb89-241e-4210-99b5-0bdaa0a786e3");
         Store store = storeDao.getStoreById(1);
+        ProductCategory productCategory = productCategoryDao.getCategoryById(1);
+        Customer customer = null;
 
-        ProductStock productStock = productStockDao.getProductStockById(product.getProductId(), store.getStoreId());
-        if(productStock != null) {
-            System.out.println(productStock.getProduct().getProductName());
+        BigDecimal unitSellingPrice = BigDecimal.valueOf(80);
+        BigDecimal taxRate = BigDecimal.valueOf(productCategory.getTaxRate() + 1);
+        BigDecimal totalSellingPrice = unitSellingPrice.multiply(taxRate);
+
+        customer = customerDao.getCustomerById("ca2b720d-b404-47c8-a66c-8103cf2dc698");
+
+        CustomerProductPrice customerProductPrice = new CustomerProductPrice(
+                product, customer, store, today, today.plusMonths(2),unitSellingPrice,
+                productCategory, totalSellingPrice, now);
+
+        customerProductPriceDao.saveCustomerProductPrice(customerProductPrice);
+
         }
         }
-    }
+

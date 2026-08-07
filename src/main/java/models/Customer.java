@@ -10,12 +10,16 @@ public abstract class Customer {
     private boolean isInvoiceRegistered;
     private boolean isActive = true;
 
-    public Customer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered){
-        this.customerId = UUID.randomUUID().toString();
+    public Customer(String customerId, String customerType, String fullAddress, String email, boolean isInvoiceRegistered){
+        this.customerId = customerId;
         this.customerType = customerType;
         this.fullAddress = fullAddress;
         this.email = email;
         this.isInvoiceRegistered = isInvoiceRegistered;
+    }
+
+    public Customer(String customerType, String fullAddress, String email, boolean isInvoiceRegistered){
+        this(UUID.randomUUID().toString(), customerType, fullAddress, email, isInvoiceRegistered );
     }
 
     public boolean isActive() {
