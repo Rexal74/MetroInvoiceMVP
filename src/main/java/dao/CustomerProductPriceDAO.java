@@ -48,13 +48,13 @@ public class CustomerProductPriceDAO{
     }
 
     public CustomerProductPrice getCustomerProductPriceById(String productId, String customerId, Integer storeId){
-        String select = "SELECT * FROM customer_product_prices WHERE product_id = ? AND customerId = ? AND storeId = ?";
+        String select = "SELECT * FROM cust_product_prices WHERE product_id = ? AND customer_id = ? AND store_id = ?";
         CustomerProductPrice customerProductPrice = null;
 
         try(Connection conn = DatabaseConnection.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(select)){
             pstmt.setString(1, productId);
-            pstmt.setString(2, productId);
+            pstmt.setString(2, customerId);
             pstmt.setInt(3, storeId);
 
             try(ResultSet rs = pstmt.executeQuery()){
@@ -69,7 +69,12 @@ public class CustomerProductPriceDAO{
                             product,
                             customer,
                             store,
-                            rs.getObject()
+                            rs.getObject("valid_from", java.time.LocalDate.class),
+                            rs.getObject("valid_to", java.time.LocalDate.class),
+                            rs.getBigDecimal("cust_unit_price"),
+                            productCategory,
+                            rs.getBigDecimal("total_selling_price"),
+                            rs.getTimestamp("updated_date")
                     );
                 }
             }
@@ -77,6 +82,8 @@ public class CustomerProductPriceDAO{
         } catch(SQLException e){
             System.out.println("Couldn't retrieve Customer Product price: " + e.getMessage());
         }
+
+        return customerProductPrice;
     }
 
 }

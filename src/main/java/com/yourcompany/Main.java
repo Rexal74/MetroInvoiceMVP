@@ -34,12 +34,12 @@ public class Main {
 
         customer = customerDao.getCustomerById("ca2b720d-b404-47c8-a66c-8103cf2dc698");
 
-        CustomerProductPrice customerProductPrice = new CustomerProductPrice(
-                product, customer, store, today, today.plusMonths(2),unitSellingPrice,
-                productCategory, totalSellingPrice, now);
+        CustomerProductPrice customerProductPrice = customerProductPriceDao.getCustomerProductPriceById(
+                "333adb89-241e-4210-99b5-0bdaa0a786e3", "ca2b720d-b404-47c8-a66c-8103cf2dc698", 1);
 
-        customerProductPriceDao.saveCustomerProductPrice(customerProductPrice);
-
+        if(customer != null) {
+            System.out.println(customerProductPrice.getCustomer().getEmail() + " " + customerProductPrice.getProduct().getProductName());
         }
         }
+}
 
