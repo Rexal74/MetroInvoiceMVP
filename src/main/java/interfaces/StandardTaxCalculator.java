@@ -6,8 +6,9 @@ import java.math.RoundingMode;
 public class StandardTaxCalculator  implements TaxCalculator {
 
     @Override
-    public BigDecimal calculateTax(BigDecimal baseAmount, BigDecimal taxRate){
+    public BigDecimal calculateTax(BigDecimal baseAmount, Double taxRate){
 
-        return baseAmount.multiply(taxRate).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal rateBigDecimal = BigDecimal.valueOf(taxRate);
+        return baseAmount.multiply(rateBigDecimal).setScale(2, RoundingMode.HALF_UP);
     }
 }
