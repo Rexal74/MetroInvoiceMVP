@@ -1,8 +1,9 @@
 package models;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class Invoice {
@@ -10,21 +11,27 @@ public class Invoice {
     private String invoiceId;
     private Customer customer;
     private Store store;
-    private Timestamp invoiceDate;
-    private ArrayList<Product> lineItems;
+    private LocalDateTime invoiceDate;
+    private List<InvoiceLineItem> lineItems;
     private BigDecimal totalAmount;
     private BigDecimal totalTax;
 
-    public Invoice(){
-        this.invoiceId = UUID.randomUUID().toString();
+    public Invoice(String invoiceId, Customer customer, Store store, LocalDateTime invoiceDate, BigDecimal totalAmount, BigDecimal totalTax) {
+        this.invoiceId = invoiceId;
+        this.customer = customer;
+        this.store = store;
+        this.invoiceDate = invoiceDate;
+        this.totalAmount = totalAmount;
+        this.totalTax = totalTax;
         this.lineItems = new ArrayList<>();
     }
 
-    public Invoice(Customer customer){
-        this.invoiceId = UUID.randomUUID().toString();
-        this.lineItems = new ArrayList<>();
-        this.totalAmount = BigDecimal.ZERO;
-        this.totalTax = BigDecimal.ZERO;
+    public Invoice() {
+        this(UUID.randomUUID().toString(), null, null, LocalDateTime.now(), BigDecimal.ZERO, BigDecimal.ZERO);
+    }
+
+    public Invoice(Customer customer, Store store) {
+        this(UUID.randomUUID().toString(), customer, store, LocalDateTime.now(), BigDecimal.ZERO, BigDecimal.ZERO);
     }
 
     public String getInvoiceId() {
@@ -51,11 +58,11 @@ public class Invoice {
         this.store = store;
     }
 
-    public ArrayList<Product> getLineItems() {
+    public List<InvoiceLineItem> getLineItems() {
         return lineItems;
     }
 
-    public void setLineItems(ArrayList<Product> lineItems) {
+    public void setLineItems(List<InvoiceLineItem> lineItems) {
         this.lineItems = lineItems;
     }
 
@@ -75,17 +82,15 @@ public class Invoice {
         this.totalTax = totalTax;
     }
 
-    public Timestamp getInvoiceDate() {
+    public LocalDateTime getInvoiceDate() {
         return invoiceDate;
     }
 
-    public void setInvoiceDate(Timestamp invoiceDate) {
+    public void setInvoiceDate(LocalDateTime invoiceDate) {
         this.invoiceDate = invoiceDate;
     }
 
-    public void addLineItem(Product product){
-        this.lineItems.add(product);
+    public void addLineItem(InvoiceLineItem item) {
+        this.lineItems.add(item);
     }
 }
-
-
