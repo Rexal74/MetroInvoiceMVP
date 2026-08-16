@@ -4,36 +4,46 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public class InvoiceLineItem {
-private String invoiceLineItemId;
-private String invoiceId;
-private Product product;
-private BigDecimal quantity;
-private BigDecimal unitPrice;
-private Double taxRate;
-private BigDecimal totalPrice;
+
+    private String invoiceLineItemId;
+    private String invoiceId;
+    private Product product;
+    private BigDecimal quantity;
+    private BigDecimal unitPrice;
+    private Double taxRate;
+    private BigDecimal taxAmount; // ✅ NEW FIELD ADDED
+    private BigDecimal totalPrice;
+
+
+    public InvoiceLineItem() {
+    }
 
     public InvoiceLineItem(String invoiceLineItemId, String invoiceId, Product product, BigDecimal quantity,
-                           BigDecimal unitPrice, Double taxRate, BigDecimal totalPrice) {
+                           BigDecimal unitPrice, Double taxRate, BigDecimal taxAmount, BigDecimal totalPrice) {
         this.invoiceLineItemId = invoiceLineItemId;
         this.invoiceId = invoiceId;
         this.product = product;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.taxRate = taxRate;
+        this.taxAmount = taxAmount;
         this.totalPrice = totalPrice;
     }
 
+
     public InvoiceLineItem(String invoiceId, Product product, BigDecimal quantity, BigDecimal unitPrice,
-                           Double taxRate, BigDecimal totalPrice){
-        this(UUID.randomUUID().toString(), invoiceId, product, quantity, unitPrice, taxRate, totalPrice);
+                           Double taxRate, BigDecimal taxAmount, BigDecimal totalPrice){
+        this(UUID.randomUUID().toString(), invoiceId, product, quantity, unitPrice, taxRate, taxAmount, totalPrice);
+    }
+
+
+
+    public String getInvoiceLineItemId() {
+        return invoiceLineItemId;
     }
 
     public void setInvoiceLineItemId(String invoiceLineItemId) {
         this.invoiceLineItemId = invoiceLineItemId;
-    }
-
-    public String getInvoiceLineItemId() {
-        return invoiceLineItemId;
     }
 
     public String getInvoiceId() {
@@ -74,6 +84,15 @@ private BigDecimal totalPrice;
 
     public void setTaxRate(Double taxRate) {
         this.taxRate = taxRate;
+    }
+
+
+    public BigDecimal getTaxAmount() {
+        return taxAmount;
+    }
+
+    public void setTaxAmount(BigDecimal taxAmount) {
+        this.taxAmount = taxAmount;
     }
 
     public BigDecimal getTotalPrice() {

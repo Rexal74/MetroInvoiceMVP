@@ -12,7 +12,8 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class InvoiceLineItemDAO {
+public class
+InvoiceLineItemDAO {
 
     public void saveInvoiceLineItem(InvoiceLineItem item) {
         String insert = "INSERT INTO invoice_items (invoice_id, product_id, quantity, unit_price, tax_rate, line_total) " +
