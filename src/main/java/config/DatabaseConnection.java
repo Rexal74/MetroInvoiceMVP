@@ -3,33 +3,56 @@ package config;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.SQLException;
-import java.sql.SQLOutput;
+import javax.sql.DataSource; // or your existing connection method
 
 public class DatabaseConnection {
 
-    private static String URL = "jdbc:postgresql://localhost:5432/metro_invoice_db";
-    //private static String URL = "jdbc:postgresql://192.168.1.8:5432/metro_invoice_db";
-    private static String USER = "postgres";
-    private static String PASSWORD = "Fear4you";
+    // Holds the active transaction connection for the current thread
+    private static final ThreadLocal<Connection> currentConnection = new ThreadLocal<>();
 
-    private static Connection connection = null;
-
-    private DatabaseConnection() {}
-
-    public static Connection getConnection() {
-        try{
-
-            if(connection == null || connection.isClosed()){
-                connection  = DriverManager.getConnection(URL, USER, PASSWORD);
-                System.out.println("Successfully connected to postgreSQL");
-            }
-        }catch(SQLException e){
-            System.err.println("Database connection failed");
-            e.printStackTrace();;
+    public static Connection getConnection() throws SQLException {
+        // If a transaction has already bound a connection to this thread, use it!
+        Connection conn = currentConnection.get();
+        if (conn != null && !conn.isClosed()) {
+            return conn;
         }
 
-        return connection;
+        // Otherwise, open a normal connection from the pool/driver
+        return DriverManager.getConnection("jdbc:postgresql://...", "user", "pass");
+        // (Use whatever your existing connection logic is here)
     }
 
+    // Called at the start of your transaction (in InvoiceService)
+    public static void beginTransaction() throws SQLException {
+        Connection conn = DriverManager.getConnection("jdbc:postgresql://...", "user", "pass");
+        conn.setAutoCommit(false);
+        currentConnection.set(conn);
+    }
+
+    // Called on commit
+    public static void commitTransaction() throws SQLException {
+        Connection conn = currentConnection.get();
+        if (conn != null) {
+            conn.commit();
+            conn.setAutoCommit(true);
+            conn.close();
+            currentConnection.remove(); // Clean up thread-local
+        }
+    }
+
+    // Called on rollback
+    public static void rollbackTransaction() {
+        Connection conn = currentConnection.get();
+        if (conn != null) {
+            try {
+                conn.rollback();
+                conn.setAutoCommit(true);
+                conn.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            } finally {
+                currentConnection.remove(); // Clean up thread-local
+            }
+        }
+    }
 }

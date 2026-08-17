@@ -16,13 +16,19 @@ public class InvoiceDAO {
     private StoreDAO storeDao = new StoreDAO();
     private InvoiceLineItemDAO lineItemDao = new InvoiceLineItemDAO();
 
-    public void saveInvoice(Invoice invoice){
+
+    public void saveInvoice(Connection conn, Invoice invoice) throws SQLException {
+
+        if (conn == null || conn.isClosed()) {
+            System.out.println("🚨 CRITICAL: Connection is ALREADY CLOSED before executing saveInvoice!");
+        } else {
+            System.out.println("✅ Connection is open and active right before statement creation.");
+        }
 
         String insert = "INSERT INTO invoices(invoice_id, customer_id, store_id, invoice_date, " +
-                        "total_amount, total_tax) VALUES(?, ?, ?, ?, ?, ?)";
+                "total_amount, total_tax) VALUES(?, ?, ?, ?, ?, ?)";
 
-        try(Connection conn = DatabaseConnection.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(insert)){
+        try(PreparedStatement pstmt = conn.prepareStatement(insert)){
 
             pstmt.setString(1, invoice.getInvoiceId());
             pstmt.setString(2, invoice.getCustomer().getCustomerId());
@@ -36,9 +42,8 @@ public class InvoiceDAO {
             if(affectedRows > 0){
                 System.out.println("Invoice successfully saved with Id: " + invoice.getInvoiceId());
             }
-        } catch(SQLException e){
-            System.out.println("Couldn't save invoice: " + e.getMessage());
         }
+
     }
 
     public Invoice getInvoiceById(String invoiceId) {

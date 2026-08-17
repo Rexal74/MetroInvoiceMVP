@@ -5,20 +5,20 @@ import java.util.UUID;
 
 public class InvoiceLineItem {
 
-    private String invoiceLineItemId;
+    private Integer invoiceLineItemId;
     private String invoiceId;
     private Product product;
     private BigDecimal quantity;
     private BigDecimal unitPrice;
     private Double taxRate;
-    private BigDecimal taxAmount; // ✅ NEW FIELD ADDED
+    private BigDecimal taxAmount;
     private BigDecimal totalPrice;
 
 
     public InvoiceLineItem() {
     }
 
-    public InvoiceLineItem(String invoiceLineItemId, String invoiceId, Product product, BigDecimal quantity,
+    public InvoiceLineItem(Integer invoiceLineItemId, String invoiceId, Product product, BigDecimal quantity,
                            BigDecimal unitPrice, Double taxRate, BigDecimal taxAmount, BigDecimal totalPrice) {
         this.invoiceLineItemId = invoiceLineItemId;
         this.invoiceId = invoiceId;
@@ -33,16 +33,16 @@ public class InvoiceLineItem {
 
     public InvoiceLineItem(String invoiceId, Product product, BigDecimal quantity, BigDecimal unitPrice,
                            Double taxRate, BigDecimal taxAmount, BigDecimal totalPrice){
-        this(UUID.randomUUID().toString(), invoiceId, product, quantity, unitPrice, taxRate, taxAmount, totalPrice);
+        this(null, invoiceId, product, quantity, unitPrice, taxRate, taxAmount, totalPrice);
     }
 
 
 
-    public String getInvoiceLineItemId() {
+    public Integer getInvoiceLineItemId() {
         return invoiceLineItemId;
     }
 
-    public void setInvoiceLineItemId(String invoiceLineItemId) {
+    public void setInvoiceLineItemId(Integer invoiceLineItemId) {
         this.invoiceLineItemId = invoiceLineItemId;
     }
 

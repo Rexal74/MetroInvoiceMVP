@@ -78,35 +78,61 @@ public class ProductStockDAO {
         return productStock;
     }
 
-    public void updateStock(ProductStock productStock){
-        String update = "UPDATE product_stocks " +
-                        "SET product_qty = ?, stock_qty_piece = ?, updated_date = CURRENT_TIMESTAMP " +
-                        "WHERE product_id = ?  AND store_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(update)) {
+    public ProductStock getProductStockById(String productId, Integer storeId, Connection conn) throws SQLException {
+        ProductStock productStock = null;
+        String sql = "SELECT s.product_id, s.store_id, s.valid_from, s.valid_to, " +
+                "s.stock_qty, s.stock_qty_piece, s.updated_date "+
+                "FROM product_stocks s " +
+                "WHERE s.product_id = ? AND s.store_id = ?";
 
-            // 1. Set the new stock amounts (Assuming BigDecimal for both based on previous setups)
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, productId);
+            pstmt.setInt(2, storeId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    // Pass the shared connection down to product lookup as well!
+                    Product product = productDao.getProductById(productId, conn);
+                    Store store = storeDao.getStoreById(storeId); // (You can also overload StoreDAO if needed)
+
+                    productStock = new ProductStock(
+                            product,
+                            store,
+                            rs.getObject("valid_from", java.time.LocalDate.class),
+                            rs.getObject("valid_to", java.time.LocalDate.class),
+                            rs.getBigDecimal("stock_qty"),
+                            rs.getBigDecimal("stock_qty_piece"),
+                            rs.getTimestamp("updated_date")
+                    );
+                }
+            }
+        }
+        return productStock;
+    }
+
+
+    public void updateStock(Connection conn, ProductStock productStock) throws SQLException {
+        String update = "UPDATE product_stocks " +
+                "SET stock_qty = ?, stock_qty_piece = ?, updated_date = CURRENT_TIMESTAMP " +
+                "WHERE product_id = ?  AND store_id = ?";
+
+        try (PreparedStatement pstmt = conn.prepareStatement(update)) {
+
             pstmt.setBigDecimal(1, productStock.getStockQty());
             pstmt.setBigDecimal(2, productStock.getStockQtyPiece());
-
-            // 2. Get the IDs from the nested objects (Object Composition!)
             pstmt.setString(3, productStock.getProduct().getProductId());
             pstmt.setInt(4, productStock.getStore().getStoreId());
 
-            // 3. Execute the update and check the row count
             int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
                 System.out.println("✅ SUCCESS: Stock updated in database for Product ID: "
-                                    + productStock.getProduct().getProductId());
+                        + productStock.getProduct().getProductId());
             } else {
                 System.out.println("⚠️ WARNING: Could not find existing stock record to update for Product ID: "
-                                   + productStock.getProduct().getProductId());
+                        + productStock.getProduct().getProductId());
             }
-
-        } catch (SQLException e) {
-            System.out.println("❌ ERROR: Failed to update stock.");
-            e.printStackTrace();
         }
+
     }
 }

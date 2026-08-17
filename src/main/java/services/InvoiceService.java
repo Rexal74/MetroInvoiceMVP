@@ -76,6 +76,9 @@ public class InvoiceService {
             masterInvoice.setInvoiceId(UUID.randomUUID().toString());
             masterInvoice.setCustomer(customer);
             masterInvoice.setStore(store);
+            masterInvoice.setInvoiceDate(java.time.LocalDateTime.now());
+
+            System.out.println("masterInvoice Created");
 
             BigDecimal grandTotal = BigDecimal.ZERO;
             BigDecimal totalTax = BigDecimal.ZERO;
@@ -84,15 +87,25 @@ public class InvoiceService {
                 Product product = item.getProduct();
                 BigDecimal quantity = item.getQuantity();
 
+                System.out.println("Item data retrieved");
+
                 inventoryService.verifyStock(product.getProductId(), store.getStoreId(), quantity);
+
+                System.out.println("Stock verified");
 
                 BigDecimal unitPrice = pricingService.ResolveProductPrice(product.getProductId(),
                         customer.getCustomerId(), store.getStoreId());
 
+                System.out.println("Unit Price data retrieved");
+
                 BigDecimal unitTax = taxCalculator.calculateTax(unitPrice, product.getTaxCategory().getTaxRate());
+
+                System.out.println("Tax Calculated");
 
                 BigDecimal totalLineTax = unitTax.multiply(quantity);
                 BigDecimal lineTotal = unitPrice.add(unitTax).multiply(quantity);
+
+                System.out.println("Line Total tax and amount calculated");
 
                 InvoiceLineItem finishedItem = new InvoiceLineItem();
                 finishedItem.setInvoiceId(masterInvoice.getInvoiceId());
@@ -101,23 +114,33 @@ public class InvoiceService {
                 finishedItem.setUnitPrice(unitPrice);
                 finishedItem.setTaxRate(product.getTaxCategory().getTaxRate());
 
+                System.out.println("Invoice Line Item has been initialized");
+
                 finishedItem.setTaxAmount(totalLineTax);
                 finishedItem.setTotalPrice(lineTotal);
 
+                System.out.println("Tax amount and total price set");
+
                 masterInvoice.addLineItem(finishedItem);
+
+                System.out.println("Item added to masterInvoice");
 
                 grandTotal = grandTotal.add(lineTotal);
                 totalTax = totalTax.add(totalLineTax);
+
+                System.out.println("Total tax and total amount calculated");
             }
 
             masterInvoice.setTotalAmount(grandTotal);
             masterInvoice.setTotalTax(totalTax);
 
+            System.out.println("total tax and amount set for masterInvoice");
+
             System.out.println("💾 Saving Master Invoice to Database...");
-            invoiceDao.saveInvoice(masterInvoice, conn);
+            invoiceDao.saveInvoice(conn, masterInvoice);
 
             for (InvoiceLineItem item : masterInvoice.getLineItems()) {
-                invoiceLineItemDao.saveInvoiceLineItem(item, conn);
+                invoiceLineItemDao.saveInvoiceLineItem(conn, item);
             }
 
             System.out.println("📦 Deducting physical stock...");
@@ -132,7 +155,7 @@ public class InvoiceService {
 
         } catch (Exception e) {
             if (conn != null) {
-                System.out.println("⚠️ ERROR during checkout! Rolling back database to prevent corruption...");
+                System.out.println("⚠️ ERROR during checkout! Rolling back database to prevent corruption..."+ e.getMessage());
                 conn.rollback();
             }
             throw e;

@@ -15,12 +15,13 @@ import java.util.List;
 public class
 InvoiceLineItemDAO {
 
-    public void saveInvoiceLineItem(InvoiceLineItem item) {
-        String insert = "INSERT INTO invoice_items (invoice_id, product_id, quantity, unit_price, tax_rate, line_total) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(insert, Statement.RETURN_GENERATED_KEYS)) {
+    public void saveInvoiceLineItem(Connection conn, InvoiceLineItem item) throws SQLException {
+        String insert = "INSERT INTO invoice_items (invoice_id, product_id, quantity, unit_price, tax_rate, line_total, " +
+                " tax_amount) VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+
+        try (PreparedStatement pstmt = conn.prepareStatement(insert, Statement.RETURN_GENERATED_KEYS)) {
 
             pstmt.setString(1, item.getInvoiceId());
             pstmt.setString(2, item.getProduct().getProductId());
@@ -28,6 +29,7 @@ InvoiceLineItemDAO {
             pstmt.setBigDecimal(4, item.getUnitPrice());
             pstmt.setDouble(5, item.getTaxRate());
             pstmt.setBigDecimal(6, item.getTotalPrice());
+            pstmt.setBigDecimal(7, item.getTaxAmount());
 
             int affectedRows = pstmt.executeUpdate();
 
@@ -35,15 +37,13 @@ InvoiceLineItemDAO {
                 try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
                         int newId = generatedKeys.getInt(1);
-                        item.setInvoiceLineItemId(String.valueOf(newId));
+                        item.setInvoiceLineItemId(newId);
                         System.out.println("Line item saved successfully! Generated ID: " + newId);
                     }
                 }
             }
-
-        } catch (SQLException e) {
-            System.out.println("Couldn't save item: " + e.getMessage());
         }
+
     }
 
     public List<InvoiceLineItem> getLineItemsByInvoiceId(String invoiceId) {
@@ -52,7 +52,7 @@ InvoiceLineItemDAO {
         ProductDAO productDao = new ProductDAO();
 
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             pstmt.setString(1, invoiceId);
             ResultSet rs = pstmt.executeQuery();
@@ -61,13 +61,14 @@ InvoiceLineItemDAO {
                 Product product = productDao.getProductById(rs.getString("product_id"));
 
                 InvoiceLineItem item = new InvoiceLineItem(
-                        rs.getString("invoice_item_id"),
+                        rs.getInt("invoice_item_id"),
                         rs.getString("invoice_id"),
                         product,
                         rs.getBigDecimal("quantity"),
                         rs.getBigDecimal("unit_price"),
                         rs.getDouble("tax_rate"),
-                        rs.getBigDecimal("line_total")
+                        rs.getBigDecimal("line_total"),
+                        rs.getBigDecimal("tax_amount")
                 );
                 items.add(item);
             }
@@ -92,13 +93,14 @@ InvoiceLineItemDAO {
                 Product product = productDao.getProductById(rs.getString("product_id"));
 
                 item = new InvoiceLineItem(
-                        rs.getString("invoice_item_id"),
+                        rs.getInt("invoice_item_id"),
                         rs.getString("invoice_id"),
                         product,
                         rs.getBigDecimal("quantity"),
                         rs.getBigDecimal("unit_price"),
                         rs.getDouble("tax_rate"),
-                        rs.getBigDecimal("line_total")
+                        rs.getBigDecimal("line_total"),
+                        rs.getBigDecimal("tax_amount")
                 );
             }
 

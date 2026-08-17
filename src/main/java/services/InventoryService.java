@@ -6,6 +6,8 @@ import models.Product;
 import models.ProductStock;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class InventoryService {
 
@@ -41,7 +43,8 @@ public class InventoryService {
         System.out.println("✅ Stock verified for Product: " + productId + " (Needed: " + totalPiecesRequested + " pieces)");
     }
 
-    public void deductStock(String productId, Integer storeId, BigDecimal purchasedBundles){
+
+    public void deductStock(String productId, Integer storeId, BigDecimal purchasedBundles, Connection conn) throws SQLException {
 
         ProductStock currentStock = productStockDao.getProductStockById(productId, storeId);
         Product product = productDao.getProductById(productId);
@@ -53,11 +56,44 @@ public class InventoryService {
             BigDecimal newStockLevel = currentStock.getStockQty().subtract(totalPiecesToDeduct);
 
             currentStock.setStockQty(newStockLevel);
-            productStockDao.updateStock(currentStock);
+
+
+            productStockDao.updateStock(conn, currentStock);
 
             System.out.println("📦 Stock deducted. Deducted " + totalPiecesToDeduct + " pieces. New level for " + productId + " is: " + newStockLevel);
         } else {
-            System.out.println("⚠️ ERROR: Could not deduct stock. Product or Stock record missing.");
+
+            throw new SQLException("⚠️ ERROR: Could not deduct stock. Product or Stock record missing.");
+        }
+    }
+
+    public void addStock(String productId, Integer storeId, BigDecimal incomingBundles) {
+
+        ProductStock currentStock = productStockDao.getProductStockById(productId, storeId);
+        Product product = productDao.getProductById(productId);
+
+        if(currentStock != null && product != null){
+
+
+            BigDecimal totalPiecesToAdd = incomingBundles.multiply(product.getBundleQty());
+
+
+            BigDecimal newStockLevel = currentStock.getStockQty().add(totalPiecesToAdd);
+
+
+            currentStock.setStockQty(newStockLevel);
+
+
+            try (Connection conn = config.DatabaseConnection.getConnection()) {
+                productStockDao.updateStock(currentStock, conn);
+                System.out.println("🚛 Stock added. Added " + totalPiecesToAdd + " pieces. New level for " + productId + " is: " + newStockLevel);
+            } catch (SQLException e) {
+                System.out.println("❌ ERROR: Database failed to save the new stock level.");
+                e.printStackTrace();
+            }
+
+        } else {
+            System.out.println("⚠️ ERROR: Could not add stock. Product or Stock record missing for ID: " + productId);
         }
     }
 }
