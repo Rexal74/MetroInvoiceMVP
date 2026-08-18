@@ -78,37 +78,7 @@ public class ProductStockDAO {
         return productStock;
     }
 
-    public ProductStock getProductStockById(String productId, Integer storeId, Connection conn) throws SQLException {
-        ProductStock productStock = null;
-        String sql = "SELECT s.product_id, s.store_id, s.valid_from, s.valid_to, " +
-                "s.stock_qty, s.stock_qty_piece, s.updated_date "+
-                "FROM product_stocks s " +
-                "WHERE s.product_id = ? AND s.store_id = ?";
 
-        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, productId);
-            pstmt.setInt(2, storeId);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    // Pass the shared connection down to product lookup as well!
-                    Product product = productDao.getProductById(productId, conn);
-                    Store store = storeDao.getStoreById(storeId); // (You can also overload StoreDAO if needed)
-
-                    productStock = new ProductStock(
-                            product,
-                            store,
-                            rs.getObject("valid_from", java.time.LocalDate.class),
-                            rs.getObject("valid_to", java.time.LocalDate.class),
-                            rs.getBigDecimal("stock_qty"),
-                            rs.getBigDecimal("stock_qty_piece"),
-                            rs.getTimestamp("updated_date")
-                    );
-                }
-            }
-        }
-        return productStock;
-    }
 
 
     public void updateStock(Connection conn, ProductStock productStock) throws SQLException {

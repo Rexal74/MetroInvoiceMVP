@@ -189,7 +189,7 @@ public class Main {
 
             ProductCategory toys = categoryDao.getCategoryById(5);
 
-            testProduct = new Product("Lego Batman", toys, "53866338352",
+            testProduct = new Product("Ben 10 Saat", toys, "51066338352",
                     BigDecimal.ONE, BigDecimal.ONE, null);
             productDao.saveProduct(testProduct);
 

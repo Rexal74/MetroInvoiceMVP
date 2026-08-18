@@ -85,7 +85,7 @@ public class InventoryService {
 
 
             try (Connection conn = config.DatabaseConnection.getConnection()) {
-                productStockDao.updateStock(currentStock, conn);
+                productStockDao.updateStock(conn, currentStock);
                 System.out.println("🚛 Stock added. Added " + totalPiecesToAdd + " pieces. New level for " + productId + " is: " + newStockLevel);
             } catch (SQLException e) {
                 System.out.println("❌ ERROR: Database failed to save the new stock level.");
