@@ -18,8 +18,8 @@ public class ProductStockDAO {
     StoreDAO storeDao = new StoreDAO();
 
     public void saveProductStock(ProductStock productStock){
-        String insert = "INSERT INTO product_stocks(product_id, store_id, valid_from, valid_to, stock_qty, stock_qty_piece, " +
-                       "updated_date) VALUES (?, ?, ?, ?, ?, ?, ?);";
+        String insert = "INSERT INTO product_stocks(product_id, store_id, valid_from, valid_to, stock_qty, " +
+                       "updated_date) VALUES (?, ?, ?, ?, ?, ?);";
         
         try(Connection conn = DatabaseConnection.getConnection();
             PreparedStatement pstmt = conn.prepareStatement(insert)){
@@ -29,8 +29,7 @@ public class ProductStockDAO {
             pstmt.setObject(3, productStock.getValidFrom());
             pstmt.setObject(4, productStock.getValidTo());
             pstmt.setBigDecimal(5, productStock.getStockQty());
-            pstmt.setBigDecimal(6, productStock.getStockQtyPiece());
-            pstmt.setObject(7, productStock.getUpdatedDate());
+            pstmt.setObject(6, productStock.getUpdatedDate());
 
             int affectedRows = pstmt.executeUpdate();
 
@@ -46,7 +45,7 @@ public class ProductStockDAO {
     public ProductStock getProductStockById(String productId, Integer storeId){
         ProductStock productStock = null;
         String sql = "SELECT s.product_id, s.store_id, s.valid_from, s.valid_to, " +
-                "s.stock_qty, s.stock_qty_piece, s.updated_date "+
+                "s.stock_qty, s.updated_date "+
                 "FROM product_stocks s " +
                 "WHERE s.product_id = ? AND s.store_id = ?";
 
@@ -66,7 +65,6 @@ public class ProductStockDAO {
                             rs.getObject("valid_from", java.time.LocalDate.class),
                             rs.getObject("valid_to", java.time.LocalDate.class),
                             rs.getBigDecimal("stock_qty"),
-                            rs.getBigDecimal("stock_qty_piece"),
                             rs.getTimestamp("updated_date")
                     );
                 }
@@ -83,15 +81,14 @@ public class ProductStockDAO {
 
     public void updateStock(Connection conn, ProductStock productStock) throws SQLException {
         String update = "UPDATE product_stocks " +
-                "SET stock_qty = ?, stock_qty_piece = ?, updated_date = CURRENT_TIMESTAMP " +
+                "SET stock_qty = ?, updated_date = CURRENT_TIMESTAMP " +
                 "WHERE product_id = ?  AND store_id = ?";
 
         try (PreparedStatement pstmt = conn.prepareStatement(update)) {
 
             pstmt.setBigDecimal(1, productStock.getStockQty());
-            pstmt.setBigDecimal(2, productStock.getStockQtyPiece());
-            pstmt.setString(3, productStock.getProduct().getProductId());
-            pstmt.setInt(4, productStock.getStore().getStoreId());
+            pstmt.setString(2, productStock.getProduct().getProductId());
+            pstmt.setInt(3, productStock.getStore().getStoreId());
 
             int affectedRows = pstmt.executeUpdate();
 

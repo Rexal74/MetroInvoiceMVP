@@ -10,17 +10,15 @@ public class ProductStock {
     private LocalDate validFrom;
     private LocalDate validTo;
     private BigDecimal stockQty;
-    private BigDecimal stockQtyPiece;
     private Timestamp updatedDate;
 
     public ProductStock(Product product, Store store, LocalDate validFrom, LocalDate validTo, BigDecimal stockQty,
-                        BigDecimal stockQtyPiece, Timestamp updatedDate){
+                         Timestamp updatedDate){
         this.product = product;
         this.store = store;
         this.validFrom = validFrom;
         this.validTo = validTo;
         this.stockQty = stockQty;
-        this.stockQtyPiece = stockQtyPiece;
         this.updatedDate  = new Timestamp(System.currentTimeMillis());
     }
 
@@ -64,13 +62,6 @@ public class ProductStock {
         this.stockQty = stockQty;
     }
 
-    public BigDecimal getStockQtyPiece() {
-        return stockQtyPiece;
-    }
-
-    public void setStockQtyPiece(BigDecimal stockQtyPiece) {
-        this.stockQtyPiece = stockQtyPiece;
-    }
 
     public Timestamp getUpdatedDate() {
         return updatedDate;
@@ -79,4 +70,5 @@ public class ProductStock {
     public void setUpdatedDate(Timestamp updatedDate) {
         this.updatedDate = updatedDate;
     }
+
 }

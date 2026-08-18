@@ -60,7 +60,8 @@ public class InventoryService {
 
             productStockDao.updateStock(conn, currentStock);
 
-            System.out.println("📦 Stock deducted. Deducted " + totalPiecesToDeduct + " pieces. New level for " + productId + " is: " + newStockLevel);
+            System.out.println("📦 Stock deducted. Deducted " + totalPiecesToDeduct
+                               + " pieces. New level for " + productId + " is: " + newStockLevel);
         } else {
 
             throw new SQLException("⚠️ ERROR: Could not deduct stock. Product or Stock record missing.");

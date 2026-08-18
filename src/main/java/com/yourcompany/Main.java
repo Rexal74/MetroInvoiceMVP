@@ -189,16 +189,16 @@ public class Main {
 
             ProductCategory toys = categoryDao.getCategoryById(5);
 
-            testProduct = new Product("Ben 10 Saat", toys, "51066338352",
+            testProduct = new Product("Pokemon Pelus", toys, "81060238352",
                     BigDecimal.ONE, BigDecimal.ONE, null);
             productDao.saveProduct(testProduct);
 
             ProductPrice price = new ProductPrice(testProduct, testStore, LocalDate.now(), null,
-                    new BigDecimal("1200.00"), toys, new BigDecimal("1200.00"));
+                    new BigDecimal("400.00"), toys, new BigDecimal("400.00"));
             priceDao.saveProductPrice(price);
 
             ProductStock stock = new ProductStock(testProduct, testStore, LocalDate.now(), null,
-                    new BigDecimal("100"), new BigDecimal("100"), null);
+                    new BigDecimal("200"), null);
 
             // Use the DAO directly to seed the initial stock without needing a full transaction block
             try(Connection conn = DatabaseConnection.getConnection()) {
